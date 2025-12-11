@@ -1,7 +1,7 @@
 class Cyclic:
     def __init__(self, data):
         self.data = list(data)
-        self.i = 0
+        self.i = 1
 
     def __iter__(self):
         return self
