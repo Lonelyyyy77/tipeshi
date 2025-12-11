@@ -1,24 +1,25 @@
-class AtomicVar:
-    def __init__(self, value):
-        self._value = value
-        self._stack = []
+class Cyclic:
+    def __init__(self, data):
+        self.data = list(data)
+        self.i = 0
 
-    @property
-    def value(self):
-        return self._value
+    def __iter__(self):
+        return self
 
-    def set(self, new_value):
-        self._value = new_value
+    def __next__(self):
+        if not self.data:
+            raise StopIteration
+        v = self.data[self.i]
+        self.i = (self.i + 1) % len(self.data)
+        return v
 
-    def begin(self):
-        self._stack.append(self._value)
+    def shift(self, n):
+        self.i = (self.i + n) % len(self.data)
 
-    def commit(self):
-        if not self._stack:
-            raise RuntimeError("No transaction to commit")
-        self._stack.pop()
+    def insert(self, x):
+        self.data.insert(self.i, x)
 
-    def rollback(self):
-        if not self._stack:
-            raise RuntimeError("No transaction to rollback")
-        self._value = self._stack.pop()
+    def remove(self):
+        if self.data:
+            del self.data[self.i % len(self.data)]
+            self.i %= len(self.data or [1])
